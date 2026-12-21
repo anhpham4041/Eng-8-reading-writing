@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Practice</title>
+<style>
+:root{--green:#8db532;--dark:#638c20;--line:#dff0bd;--cream:#f7ffe7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;color:white;background:linear-gradient(135deg,#91ba38,#80a92d 55%,#9bc343);overflow-x:hidden}
+.grass{position:fixed;inset:0;pointer-events:none;opacity:.34;overflow:hidden}.tuft{position:absolute;width:35px;height:30px}.tuft i{position:absolute;bottom:0;left:50%;width:3px;height:23px;border-radius:100% 0;background:#557d1b;transform-origin:bottom}.tuft i:nth-child(1){transform:rotate(-32deg)}.tuft i:nth-child(2){transform:rotate(-12deg);height:28px}.tuft i:nth-child(3){transform:rotate(12deg);height:25px}.tuft i:nth-child(4){transform:rotate(32deg);height:19px}.flower{position:absolute;color:#fff8dc;text-shadow:0 1px 4px #d5eaa0}
+nav{position:absolute;top:24px;left:4%;display:flex;gap:14px;z-index:5}.navbtn{width:72px;height:72px;border:4px solid #5f9717;border-radius:23px;background:linear-gradient(145deg,#e1ff9c,#9ee33d 60%,#7fbd20);box-shadow:inset 0 4px 3px #f4ffd2,0 5px 0 #648d22;display:grid;place-items:center;cursor:pointer}.navbtn svg{width:60%;height:60%;fill:#f5ffd8;stroke:#4c8015;stroke-width:3;stroke-linejoin:round}
+main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 22px 35px}.grid{width:min(1180px,92vw);display:grid;grid-template-columns:repeat(6,1fr);gap:30px 34px}.card{grid-column:span 2;min-height:230px;border:5px solid var(--line);border-radius:38px;background:rgba(91,133,25,.75);display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;color:white;font-size:clamp(30px,3.5vw,54px);font-weight:800;line-height:1.12;text-decoration:none;cursor:pointer;transition:.18s}.card:nth-child(4){grid-column:2/span 2}.card:nth-child(5){grid-column:4/span 2}.card:hover{transform:translateY(-6px);background:rgba(75,119,17,.9)}
+#quiz{display:none;width:min(920px,96vw);margin:auto;background:rgba(72,111,22,.86);border:4px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px #52751e55}
+.quiztop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.quiztop h1{margin:0;font-size:clamp(24px,4vw,34px)}.pill{background:#e9ffc5;color:#426b12;border-radius:30px;padding:9px 16px;font-weight:800}
+.progress{height:10px;background:#426817;border-radius:20px;overflow:hidden;margin:12px 0 24px}.bar{height:100%;width:0;background:#d9ff91;transition:width .2s}
+.qnum{font-weight:800;color:#e8ffc4;margin-bottom:8px}.question{font-size:clamp(19px,2.5vw,25px);line-height:1.45;margin:0 0 20px}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:15px;padding:14px 16px;text-align:left;font-size:17px;font-weight:700;cursor:pointer;transition:.15s}.option:hover:not(:disabled){background:#ddf8a9;transform:translateY(-2px)}.option:disabled{cursor:default}.option.correct{background:#c7f3a4;border-color:#4d9b25}.option.wrong{background:#ffd8c9;border-color:#d66b4e}.feedback{min-height:28px;margin:15px 0 4px;font-weight:800}.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.btn{border:0;border-radius:13px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer}.primary{background:#e4ffb7;color:#355b10}.secondary{background:#6c9826;color:white;border:2px solid #cce99b}.btn:disabled{opacity:.45;cursor:not-allowed}
+#result{text-align:center;padding:24px 8px}
+.all-questions{display:grid;gap:18px;max-height:68vh;overflow-y:auto;padding:4px 10px 12px 2px}
+.question-card{background:rgba(48,83,12,.32);border:1px solid rgba(226,246,190,.35);border-radius:18px;padding:18px}
+.question-card .qnum{font-size:17px;margin-bottom:8px}
+.question-card .question{margin:0 0 13px;font-weight:700}
+.question-card .options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.question-card .option{padding:11px 13px;font-size:16px}
+.question-card .option.selected{outline:3px solid #b8ed70;background:#e3ffc1}
+.question-card .option.correct{background:#c7f3a4;border-color:#4d9b25}
+.question-card .option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.question-card .feedback{min-height:0;margin:10px 0 0;font-size:14px}
+#pronunciation .question-card{background:rgba(48,83,12,.32)}
+.pron-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pron-option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:14px;padding:12px 10px;font-size:17px;font-weight:800;cursor:pointer}
+.pron-option:hover:not(:disabled){background:#ddf8a9}
+.pron-option.correct{background:#c7f3a4;border-color:#4d9b25}
+.pron-option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.pron-option:disabled{cursor:default}
+.pron-details{margin-top:14px;padding:12px;background:rgba(231,255,196,.1);border-radius:12px}
+.pron-word{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;color:#fff}
+.pron-word strong{min-width:145px}
+.pron-word button{border:0;border-radius:9px;padding:6px 10px;background:#e4ffb7;color:#355b10;cursor:pointer;font-weight:700}
+.pron-word .ipa{font-family:Arial,sans-serif;color:#f0ffd7}
+#stress .question-card{background:rgba(48,83,12,.32)}
+.stress-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stress-option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:14px;padding:12px 10px;font-size:17px;font-weight:800;cursor:pointer}
+.stress-option.correct{background:#c7f3a4;border-color:#4d9b25}.stress-option.wrong{background:#ffd8c9;border-color:#d66b4e}
+.stress-option:disabled{cursor:default}
+.stress-details{margin-top:14px;padding:12px;background:rgba(231,255,196,.1);border-radius:12px}
+.stress-word{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;color:#fff}
+.stress-word strong{min-width:130px}.stress-word .ipa{font-family:Arial,sans-serif;color:#f0ffd7}
+.stress-word button{border:0;border-radius:9px;padding:6px 10px;background:#e4ffb7;color:#355b10;cursor:pointer;font-weight:700}
+
+
+
+.reading-multi-inputs{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.reading-multi-inputs .reading-input{flex:1;min-width:130px}
+.reading-translation-wrap{margin:12px 0 22px}
+.reading-translation-toggle{border:2px solid #d9edb0;border-radius:12px;padding:11px 18px;background:#e4ffb7;color:#355b10;font-size:16px;font-weight:800;cursor:pointer}
+.reading-translation-toggle:hover{background:#d3f59a}
+.reading-translation{margin-top:12px;padding:16px 18px;border:2px solid rgba(226,246,190,.55);border-radius:14px;background:rgba(244,255,223,.96);color:#355b10;line-height:1.7;white-space:pre-line;font-size:16px}
+.reading-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.reading-card{min-height:145px;border:3px solid #d8edb0;border-radius:22px;padding:22px;background:rgba(91,133,25,.75);color:#fff;text-align:left;cursor:pointer;transition:.18s;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.reading-card:hover{transform:translateY(-4px);background:rgba(75,119,17,.92)}
+.reading-card .reading-card-title{font-size:clamp(19px,2.2vw,25px);font-weight:850}
+.reading-card .reading-card-source{font-size:14px;color:#e6ffc2;font-weight:700}
+.reading-card .reading-card-arrow{font-size:14px;font-weight:800;color:#f3ffdf}
+#reading .reading-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.reading-tab{border:2px solid #d8edb0;border-radius:13px;padding:12px 9px;background:#efffd9;color:#355b10;font-weight:800;cursor:pointer}
+.reading-tab.active{background:#bce982;border-color:#fff}
+.reading-passage{background:rgba(38,72,10,.42);border:1px solid rgba(231,255,196,.4);border-radius:16px;padding:18px;margin-bottom:16px;color:#f6ffe9;line-height:1.65}
+.reading-passage h2{margin:0 0 10px;font-size:22px}.reading-passage p{margin:0}
+.reading-task{background:rgba(48,83,12,.3);border:1px solid rgba(226,246,190,.28);border-radius:15px;padding:15px;margin:12px 0}
+.reading-task .task-prompt{font-weight:750;margin-bottom:10px;color:#fff}
+.reading-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reading-option{border:2px solid #d9edb0;background:#f4ffdf;color:#355b10;border-radius:12px;padding:10px 12px;text-align:left;font-weight:700;cursor:pointer}
+.reading-option.correct{background:#c7f3a4;border-color:#4d9b25}.reading-option.wrong{background:#ffd8c9;border-color:#d66b4e}.reading-option:disabled{cursor:default}
+.reading-input{width:min(340px,100%);padding:11px;border:2px solid #d9edb0;border-radius:10px;font-size:16px}
+.reading-check{margin-left:8px;border:0;border-radius:10px;padding:11px 15px;background:#e4ffb7;color:#355b10;font-weight:800;cursor:pointer}
+.reading-feedback{margin-top:9px;font-weight:750;min-height:20px;color:#eaffcf}
+.reading-reset{border:0;border-radius:10px;padding:8px 12px;background:#e4ffb7;color:#355b10;font-weight:800;cursor:pointer}
+@media(max-width:760px){.reading-cards{grid-template-columns:1fr}.reading-options{grid-template-columns:1fr}}
+@media(max-width:760px){.pron-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.question-card .options{grid-template-columns:repeat(2,minmax(0,1fr))}.all-questions{max-height:none}}
+#result h2{font-size:clamp(28px,5vw,42px);margin:5px}#result .score{font-size:64px;font-weight:900;color:#e7ffb8;margin:12px}
+@media(max-width:760px){nav{top:12px;left:12px;gap:8px}.navbtn{width:55px;height:55px;border-radius:17px;border-width:3px}main{padding:90px 12px 24px;align-items:flex-start}.grid{grid-template-columns:repeat(2,1fr);gap:14px;width:100%}.card,.card:nth-child(4),.card:nth-child(5){grid-column:auto;min-height:150px;border-radius:25px;border-width:4px;font-size:clamp(24px,6vw,36px)}.options{grid-template-columns:1fr}.question-card .options{grid-template-columns:repeat(2,minmax(0,1fr))}#quiz{padding:17px;border-radius:20px}}
+
+.inline-blank{display:inline-flex;position:relative;position:relative;vertical-align:baseline;align-items:center;margin:0 3px}
+.inline-blank-trigger{border:0;border-bottom:2px solid #eaffbd;border-radius:0;background:transparent;color:#fff5bd;min-width:72px;padding:1px 5px;font:700 1em inherit;cursor:pointer}
+.inline-blank-trigger:hover{background:rgba(238,255,200,.14)}
+.inline-blank-menu[hidden]{display:none!important}.inline-blank-menu{position:absolute;z-index:9999;top:calc(100% + 6px);left:0;min-width:210px;max-width:min(280px,85vw);padding:6px;background:#f5ffdf;border:2px solid #cfe9a2;border-radius:12px;box-shadow:0 8px 18px #203b1240;display:flex;flex-direction:column;gap:4px}
+.inline-blank-choice{border:0;border-radius:8px;background:transparent;color:#355b10;padding:8px 10px;text-align:left;font-weight:700;cursor:pointer}
+.inline-blank-choice:hover{background:#e2f6bd}
+.inline-blank-trigger.correct{background:#c7f3a4;color:#285d16;border:2px solid #4d9b25;border-radius:8px}
+.inline-blank-trigger.wrong{background:#ffd8c9;color:#8a321d;border:2px solid #d66b4e;border-radius:8px}
+.inline-blank-feedback{display:inline-block;font-size:.88em;font-weight:800;margin:0 5px;color:#eaffcf}
+
+.mountain-summary{background:rgba(38,72,10,.34)!important}
+.mountain-summary h2{font-size:21px}
+.mountain-summary-text{font-size:clamp(16px,2vw,20px);line-height:2}
+.mountain-summary-line{min-height:34px;white-space:pre-wrap}
+.mountain-answer-wrap{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin:0 3px}
+.mountain-answer-input{width:clamp(90px,12vw,145px);border:0;border-bottom:2px solid #eaffbd;border-radius:5px 5px 0 0;background:#f5ffdf;color:#355b10;padding:5px 8px;font:700 16px inherit;text-align:center}
+.mountain-answer-input.correct{border:2px solid #4d9b25;background:#c7f3a4}
+.mountain-answer-input.wrong{border:2px solid #d66b4e;background:#ffd8c9}
+.mountain-answer-check{border:0;border-radius:7px;padding:5px 9px;background:#e4ffb7;color:#355b10;font-weight:900;cursor:pointer}
+.mountain-answer-check:disabled{opacity:.5;cursor:default}
+.mountain-answer-feedback{font-size:14px;font-weight:800;color:#eaffcf;margin-left:3px}
+@media(max-width:600px){.mountain-summary-line{line-height:2.2}.mountain-answer-input{width:92px}}
+
+.reading-task-group{margin:18px 0 22px}
+.reading-task-group-title{font-size:clamp(18px,2.2vw,23px);color:#f4ffdf;margin:14px 0}
+.bac-ha-answer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bac-ha-answer-input{flex:1;min-width:min(100%,220px);max-width:650px}
+.bac-ha-answer-row .reading-check{margin:0}
+.reading-input.correct{border:2px solid #4d9b25;background:#c7f3a4;color:#285d16}
+.reading-input.wrong{border:2px solid #d66b4e;background:#ffd8c9;color:#8a321d}
+@media(max-width:560px){.bac-ha-answer-row{align-items:stretch}.bac-ha-answer-input{width:100%;max-width:none}.bac-ha-answer-row .reading-check{width:100%}}
+
+.tf-option{min-width:112px;max-width:180px;text-align:center}
+
+.writing-categories{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.writing-category{font-size:clamp(14px,2vw,18px)}
+.writing-question-card{background:rgba(39,75,9,.42);border:2px solid rgba(235,255,207,.65);border-radius:20px;padding:clamp(18px,3vw,30px);min-height:260px}
+.writing-section-label{font-size:clamp(15px,2vw,19px);font-weight:900;color:#eaffc8;letter-spacing:.3px}
+.writing-question-number{font-size:14px;font-weight:800;color:#d6f5a8;margin:18px 0 10px}
+.writing-prompt{font-size:clamp(20px,3vw,28px);line-height:1.65;color:#fff;overflow-wrap:anywhere;margin:8px 0 24px}
+.writing-reveal{background:#f3ffdc!important;color:#426b16!important;border:2px solid #d9f2ae!important}
+.writing-answer{margin-top:18px;padding:18px;border-radius:14px;background:#f3ffdc;color:#31550e;font-size:clamp(18px,2.6vw,24px);font-weight:800;line-height:1.6;overflow-wrap:anywhere}
+.writing-navigation{display:flex;justify-content:space-between;gap:12px;margin:18px 0}
+.writing-navigation button:disabled{opacity:.38;cursor:not-allowed}
+.writing-category.active{box-shadow:0 0 0 3px #eaffbf}
+@media(max-width:560px){.writing-navigation button{flex:1}.writing-categories button{flex:1 1 100%}.writing-question-card{min-height:230px}}
+</style></head>
+<body>
+<div class="grass" id="grass"></div>
+<nav>
+<button class="navbtn" title="Home" onclick="goHome()"><svg viewBox="0 0 64 64"><path d="M7 29 32 8l25 21v27H39V39H25v17H7z"/></svg></button>
+<button class="navbtn" title="Back" onclick="goHome()"><svg viewBox="0 0 64 64"><path d="M27 9 7 29l20 20V37h29V21H27z"/></svg></button>
+<button class="navbtn" title="Next" onclick="nextQuestion()"><svg viewBox="0 0 64 64"><path d="m37 9 20 20-20 20V37H8V21h29z"/></svg></button>
+</nav>
+<main>
+<section class="grid" id="home"><a class="card" onclick="startReading()">Reading</a><a class="card" onclick="startWriting()">Writing</a></section>
+<section id="reading" style="display:none;width:min(1240px,97vw);margin:auto;background:rgba(72,111,22,.90);border:4px solid var(--line);border-radius:28px;padding:clamp(16px,2.5vw,30px);box-shadow:0 12px 30px #52751e55">
+ <div class="quiztop"><h1 id="readingHeading">Reading Practice</h1><span class="pill" id="readingCounter">0 reading lessons</span></div>
+ <div id="readingMenu">
+  
+  <div class="reading-cards" id="readingCards"></div>
+  <div class="actions"><button class="btn secondary" onclick="goHome()">Home</button></div>
+ </div>
+ <div id="readingDetail" hidden>
+  <div class="actions" style="justify-content:space-between;margin:0 0 14px">
+   <button class="btn secondary" onclick="backToReadingMenu()">← All reading lessons</button>
+   <button class="btn primary" onclick="shuffleReadingSet()">Xáo trộn câu hỏi</button>
+  </div>
+  <div id="readingContent"></div>
+ </div>
+</section>
+
+<section id="writing" style="display:none;width:min(1120px,96vw);margin:auto;background:rgba(72,111,22,.90);border:4px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px #52751e55">
+ <div class="quiztop"><h1>Writing Practice</h1><span class="pill" id="writingProgress">Question 1</span></div>
+ <div class="writing-categories">
+  <button type="button" class="btn primary writing-category active" onclick="selectWritingCategory(0)">I. Make sentences</button>
+  <button type="button" class="btn secondary writing-category" onclick="selectWritingCategory(1)">III. Rewrite sentences</button>
+ </div>
+ <div class="writing-question-card">
+  <div class="writing-section-label" id="writingSectionLabel">I. MAKE SENTENCES FROM THE WORDS GIVEN</div>
+  <div class="writing-question-number" id="writingQuestionNumber">Question 1 / 25</div>
+  <div class="writing-prompt" id="writingPrompt"></div>
+  <button type="button" class="btn secondary writing-reveal" id="writingReveal" onclick="toggleWritingAnswer()">Show answer</button>
+  <div class="writing-answer" id="writingAnswer" hidden></div>
+ </div>
+ <div class="writing-navigation">
+  <button type="button" class="btn secondary" id="writingPrev" onclick="moveWritingQuestion(-1)">← Previous</button>
+  <button type="button" class="btn primary" id="writingNext" onclick="moveWritingQuestion(1)">Next →</button>
+ </div>
+ <div class="actions"><button class="btn secondary" onclick="goHome()">Home</button></div>
+</section>
+
+</main>
+<script>
+const grass=document.getElementById('grass');for(let i=0;i<76;i++){let t=document.createElement('span');t.className='tuft';t.style.left=Math.random()*100+'%';t.style.top=Math.random()*100+'%';for(let j=0;j<4;j++)t.appendChild(document.createElement('i'));grass.appendChild(t)}for(let i=0;i<8;i++){let f=document.createElement('span');f.className='flower';f.textContent='✿';f.style.left=Math.random()*96+'%';f.style.top=Math.random()*92+'%';f.style.fontSize=(22+Math.random()*17)+'px';grass.appendChild(f)}
+const original=[
+["Kherer men teach their children how to _____ fish at an early age.",["do","catch","raise","eat"],1],
+["“Can I come over to your house on Sunday?” – “_____.”",["Sure","I can't","How awful","Me, too"],0],
+["The mountain people in the Central Highlands use natural _____ to build a Rong house.",["trees","posts","leaves","materials"],3],
+["Most ethnic minority peoples are good _____ farming techniques.",["at","in","on","with"],0],
+["Many minority groups _____ cows and buffaloes for a living.",["raise","raises","to raise","raising"],0],
+["Don't wear a hat when you go into a temple or _____ pagoda.",["an","a","the","Ø"],1],
+["It is becoming a custom _____ families in Viet Nam to celebrate Women's Day.",["at","with","on","for"],3],
+["“Do you know anything about the Muong people?” – “_____.”",["Yes, a little","No, I don't mind","You're welcome","Good idea"],0],
+["I'm searching for _____ information about the lifestyle of the Van Kieu in central Viet Nam.",["an","many","a little","a few"],2],
+["The Viet have the largest number of people, and 53 others are called ethnic _____.",["cultural groups","majority groups","minority peoples","local peoples"],2],
+["_____ ethnic group has a larger population, the Tay or the Ede? – The Tay.",["What","Why","Which","Who"],2],
+["_____ is it from the centre to the Museum of Ethnology? – It's about seven kilometers.",["How long","How far","How often","How much"],1],
+["My dad bought _____ ornamental kumquat tree for Tet.",["a","the","an","Ø"],2],
+["Ancient Egyptians worshipped _____ Sun.",["a","the","an","Ø"],1],
+["The tribal women know how to _____ these threads into beautiful clothes.",["weave","make","cut","do"],0],
+["The _____ house is the place where villagers gather for festivals and rituals.",["commune","communal","community","communally"],1],
+["How do people _____ New Year in your country, Jack?",["practise","keep","celebrate","make"],2],
+["In Viet Nam, we usually _____ our ancestors during Tet and at family anniversaries.",["worship","admire","pray","chase"],0],
+["Young people nowadays still _____ the tradition of wrapping banh chung before Tet.",["break","follow","take","pass"],1],
+["Children in the highlands often help their parents _____ water from the stream.",["load","pick","collect","raise"],2],
+["Before Tet, on the 23rd day of the last lunar month, Vietnamese people often release _____ into rivers to see the Kitchen Gods off.",["lanterns","carps","offerings","bamboo poles"],1],
+["_____ traditional costume is that? – It belongs to the Hmong people.",["Whose","Whom","Where","What"],0],
+["I don't like that restaurant. _____ food there isn't good.",["a","the","an","Ø"],1],
+["Janet is from a family of doctors, but she broke _____ tradition when she went into an art college.",["on","in","at","with"],3],
+["It's becoming a custom for us to stay out very late on _____ New Year's Eve.",["a","the","an","Ø"],3],
+["How _____ ethnic groups are there in Viet Nam? – There are 54.",["much","many","little","few"],1],
+["During the Ok Om Bok Festival, people make offerings to thank the Moon God for a good _____.",["crop","livestock","terraced field","stilt house"],0],
+["The Hoa people are famous for their _____ costumes and folk dances.",["colour","colourful","colourfully","colourless"],1],
+["The festival goers gathered _____ the riverside to cheer the boat racers.",["on","in","at","with"],0],
+["Visitors find the Central Highlands _____.",["attract","attraction","attractive","attractively"],2],
+["_____, Vietnamese women usually wear the ao dai on their wedding day.",["Tradition","Traditional","Traditionally","Untraditionally"],2],
+["At Tet, the big kumquat tree is placed in the middle of my house for _____.",["decorate","decorated","decorative","decoration"],3],
+["The Mid-Autumn Festival is a _____ occasion for family members to gather and enjoy mooncakes.",["joy","joyful","joyfully","joyfulness"],1],
+["Festivals are important because they keep some village traditions _____.",["live","alive","liveable","lively"],1],
+["We shouldn't _____ local customs when visiting a new village; we should respect them.",["maintain","preserve","ignore","observe"],2],
+["There are only _____ stilt houses left in this area because most have been rebuilt in brick.",["a little","a few","much","any"],1]
+];
+
+let questions=[],answers=[];
+function startQuiz(){
+  questions=original.map((q,i)=>({text:q[0],opts:[...q[1]],ans:q[2],id:i}));
+  answers=Array(questions.length).fill(null);
+  document.getElementById('home').style.display='none';
+  document.getElementById('quiz').style.display='block';
+  document.getElementById('questionArea').hidden=false;
+  document.getElementById('result').hidden=true;
+  renderAll();
+}
+function renderAll(){
+  document.getElementById('counter').textContent=`${questions.length} questions`;
+  document.getElementById('bar').style.width='0%';
+  const box=document.getElementById('allQuestions'); box.innerHTML='';
+  questions.forEach((q,qi)=>{
+    const card=document.createElement('article');card.className='question-card';
+    const num=document.createElement('div');num.className='qnum';num.textContent=`QUESTION ${qi+1}`;
+    const prompt=document.createElement('p');prompt.className='question';prompt.textContent=q.text;
+    const opts=document.createElement('div');opts.className='options';
+    q.opts.forEach((opt,oi)=>{
+      const b=document.createElement('button');b.className='option';b.type='button';
+      b.textContent=String.fromCharCode(65+oi)+'.  '+opt;
+      b.onclick=()=>selectAnswer(qi,oi,b);
+      opts.appendChild(b);
+    });
+    const feedback=document.createElement('div');feedback.className='feedback';feedback.id=`feedback-${qi}`;
+    card.append(num,prompt,opts,feedback);box.appendChild(card);
+  });
+  updateProgress();
+}
+function selectAnswer(qi,oi,button){
+  // Give instant feedback as soon as a student chooses an option.
+  if(answers[qi]!==null) return;
+  answers[qi]=oi;
+  const q=questions[qi];
+  const card=button.closest('.question-card');
+  const buttons=[...card.querySelectorAll('.option')];
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    if(i===oi && oi!==q.ans) b.classList.add('wrong');
+  });
+  const feedback=card.querySelector('.feedback');
+  if(oi===q.ans){
+    feedback.textContent='✓ Correct!';
+    feedback.style.color='#dfffad';
+  }else{
+    feedback.textContent='✗ Not quite. Correct answer: '+String.fromCharCode(65+q.ans)+'. '+q.opts[q.ans];
+    feedback.style.color='#ffe0cf';
+  }
+  updateProgress();
+}
+function updateProgress(){
+  const done=answers.filter(a=>a!==null).length;
+  document.getElementById('bar').style.width=(done/questions.length*100)+'%';
+  document.getElementById('counter').textContent=`${done} / ${questions.length} answered`;
+}
+function submitQuiz(){
+  const unanswered=answers.filter(a=>a===null).length;
+  if(unanswered>0){
+    alert(`You still have ${unanswered} unanswered question(s). Please complete them before submitting.`);
+    return;
+  }
+  let score=0;
+  questions.forEach((q,qi)=>{
+    const card=document.querySelectorAll('.question-card')[qi];
+    const buttons=card.querySelectorAll('.option');
+    buttons.forEach((b,oi)=>{
+      b.disabled=true;
+      if(oi===q.ans)b.classList.add('correct');
+      if(oi===answers[qi] && oi!==q.ans)b.classList.add('wrong');
+    });
+    const feedback=card.querySelector('.feedback');
+    if(answers[qi]===q.ans){score++;feedback.textContent='✓ Correct';feedback.style.color='#dfffad'}
+    else{feedback.textContent='✗ Correct answer: '+String.fromCharCode(65+q.ans)+'. '+q.opts[q.ans];feedback.style.color='#ffe0cf'}
+  });
+  document.getElementById('submitBtn').disabled=true;
+  document.getElementById('counter').textContent='Completed';
+  document.getElementById('bar').style.width='100%';
+  const result=document.getElementById('result');result.hidden=false;
+  document.getElementById('score').textContent=score+' / '+questions.length;
+  document.getElementById('resultText').textContent=`You got ${Math.round(score/questions.length*100)}% correct.`;
+  document.getElementById('allQuestions').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function shuffleAndRestart(){
+  for(let i=questions.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[questions[i],questions[j]]=[questions[j],questions[i]]}
+  answers=Array(questions.length).fill(null);
+  document.getElementById('questionArea').hidden=false;
+  document.getElementById('result').hidden=true;
+  document.getElementById('submitBtn').disabled=false;
+  renderAll();
+  document.getElementById('quiz').scrollIntoView({behavior:'smooth'});
+}
+function goHome(){document.getElementById('reading').style.display='none';document.getElementById('writing').style.display='none';document.getElementById('home').style.display='grid'}
+function nextQuestion(){}
+
+function placeholder(name){alert(name+' practice will be added here.')}
+const pronData=[
+ {words:[['singer','ˈsɪŋə(r)','ng'],['England','ˈɪŋɡlənd','ng'],['angle','ˈæŋɡəl','ng'],['longevity','lɒnˈdʒevəti','ng']],answer:3},
+ {words:[['drink','drɪŋk','nk'],['thank','θæŋk','nk'],['funny','ˈfʌni','nn'],['uncle','ˈʌŋkəl','nc']],answer:2},
+ {words:[['offering','ˈɒfərɪŋ','ng'],['tradition','trəˈdɪʃən','on'],['young','jʌŋ','ng'],['wrinkle','ˈrɪŋkəl','nk']],answer:1},
+ {words:[['receive','rɪˈsiːv','c'],['staircase','ˈsteəkeɪs','c'],['communal','kəˈmjuːnəl','c'],['culture','ˈkʌltʃə(r)','c']],answer:0},
+ {words:[['guest','ɡest','g'],['tiger','ˈtaɪɡə(r)','g'],['age','eɪdʒ','g'],['gathering','ˈɡæðərɪŋ','g']],answer:2},
+ {words:[['girl','ɡɜːl','g'],['village','ˈvɪlɪdʒ','g'],['game','ɡeɪm','g'],['garden','ˈɡɑːdən','g']],answer:1},
+ {words:[['choice','tʃɔɪs','oi'],['join','dʒɔɪn','oi'],['going','ˈɡəʊɪŋ','oi'],['noise','nɔɪz','oi']],answer:2},
+ {words:[['again','əˈɡen','a'],['company','ˈkʌmpəni','a'],['woman','ˈwʊmən','a'],['villager','ˈvɪlɪdʒə(r)','a']],answer:3},
+ {words:[['culture','ˈkʌltʃə(r)','c'],['community','kəˈmjuːnəti','c'],['circle','ˈsɜːkəl','c'],['custom','ˈkʌstəm','c']],answer:2},
+ {words:[['figure','ˈfɪɡə(r)','g'],['danger','ˈdeɪndʒə(r)','g'],['engine','ˈendʒɪn','g'],['change','tʃeɪndʒ','g']],answer:0}
+];
+let pronQuestions=[];
+function makePronData(){pronQuestions=pronData.map(q=>({words:q.words.map(w=>[...w]),answer:q.answer}));}
+function underlineWord(word,part){
+ const safe=part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const at=word.toLowerCase().indexOf(part.toLowerCase());
+ if(at<0)return word;
+ return word.slice(0,at)+'<u style="text-decoration-thickness:2px;text-underline-offset:3px">'+word.slice(at,at+part.length)+'</u>'+word.slice(at+part.length);
+}
+function startPronunciation(){
+ makePronData();
+ document.getElementById('home').style.display='none';
+ document.getElementById('quiz').style.display='none';
+ document.getElementById('pronunciation').style.display='block';
+ renderPronunciation();
+}
+function renderPronunciation(){
+ const host=document.getElementById('pronQuestions');host.innerHTML='';
+ document.getElementById('pronCounter').textContent=pronQuestions.length+' questions';
+ document.getElementById('pronBar').style.width='0%';
+ pronQuestions.forEach((q,qi)=>{
+  const card=document.createElement('article');card.className='question-card';
+  const title=document.createElement('div');title.className='qnum';title.textContent='QUESTION '+(qi+1);
+  const prompt=document.createElement('p');prompt.className='question';prompt.textContent='Choose the word whose underlined part is pronounced differently.';
+  const opts=document.createElement('div');opts.className='pron-options';
+  q.words.forEach((w,wi)=>{
+   const b=document.createElement('button');b.className='pron-option';b.innerHTML=String.fromCharCode(65+wi)+'. '+underlineWord(w[0],w[2]);b.onclick=()=>answerPronunciation(qi,wi);opts.appendChild(b);
+  });
+  const detail=document.createElement('div');detail.className='pron-details';detail.id='pron-detail-'+qi;detail.hidden=true;
+  card.append(title,prompt,opts,detail);host.appendChild(card);
+ });
+}
+function answerPronunciation(qi,selected){
+ const q=pronQuestions[qi],card=document.querySelectorAll('#pronQuestions .question-card')[qi];
+ if(card.dataset.answered==='yes')return;card.dataset.answered='yes';
+ const buttons=card.querySelectorAll('.pron-option');
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');if(i===selected&&i!==q.answer)b.classList.add('wrong')});
+ const detail=document.getElementById('pron-detail-'+qi);detail.hidden=false;
+ const result=document.createElement('div');result.style.cssText='font-weight:800;margin-bottom:8px;color:'+(selected===q.answer?'#dfffad':'#ffe0cf');
+ result.textContent=selected===q.answer?'✓ Correct!':'✗ Correct answer: '+String.fromCharCode(65+q.answer)+'. '+q.words[q.answer][0];
+ detail.appendChild(result);
+ q.words.forEach((w,i)=>{
+  const row=document.createElement('div');row.className='pron-word';
+  const label=document.createElement('strong');label.innerHTML=String.fromCharCode(65+i)+'. '+underlineWord(w[0],w[2]);
+  const ipa=document.createElement('span');ipa.className='ipa';ipa.textContent='/'+w[1]+'/';
+  const audio=document.createElement('button');audio.type='button';audio.textContent='🔊 Listen';audio.onclick=()=>speakWord(w[0]);
+  row.append(label,ipa,audio);detail.appendChild(row);
+ });
+ const done=[...document.querySelectorAll('#pronQuestions .question-card')].filter(c=>c.dataset.answered==='yes').length;
+ document.getElementById('pronBar').style.width=(done/pronQuestions.length*100)+'%';
+ document.getElementById('pronCounter').textContent=done+' / '+pronQuestions.length+' answered';
+}
+function speakWord(word){
+ if(!('speechSynthesis' in window)){alert('Audio playback is not supported in this browser.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(word);utterance.lang='en-GB';utterance.rate=0.85;
+ window.speechSynthesis.speak(utterance);
+}
+function shufflePronunciation(){
+ for(let i=pronQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pronQuestions[i],pronQuestions[j]]=[pronQuestions[j],pronQuestions[i]];}
+ document.getElementById('pronunciation').style.display='block';renderPronunciation();
+}
+
+const stressData=[
+ {words:[['lifestyle','ˈlaɪfstaɪl'],['native','ˈneɪtɪv'],['diet','ˈdaɪət'],['unique','juˈniːk']],answer:3},
+ {words:[['promise','ˈprɒmɪs'],['pronounce','prəˈnaʊns'],['maintain','meɪnˈteɪn'],['behave','bɪˈheɪv']],answer:0},
+ {words:[['festival','ˈfestɪvəl'],['suitable','ˈsuːtəbəl'],['behaviour','bɪˈheɪvjə(r)'],['practical','ˈpræktɪkəl']],answer:2},
+ {words:[['original','əˈrɪdʒənəl'],['relationship','rɪˈleɪʃənʃɪp'],['interaction','ˌɪntərˈækʃən'],['conditional','kənˈdɪʃənəl']],answer:2},
+ {words:[['leisurely','ˈleʒəli'],['respectful','rɪˈspektfəl'],['cultural','ˈkʌltʃərəl'],['certainly','ˈsɜːtənli']],answer:1}
+];
+let stressQuestions=[];
+function startStress(){
+ stressQuestions=stressData.map(q=>({words:q.words.map(w=>[...w]),answer:q.answer}));
+ document.getElementById('home').style.display='none';
+ document.getElementById('quiz').style.display='none';
+ document.getElementById('pronunciation').style.display='none';
+ document.getElementById('stress').style.display='block';
+ renderStress();
+}
+function renderStress(){
+ const host=document.getElementById('stressQuestions');host.innerHTML='';
+ document.getElementById('stressCounter').textContent=stressQuestions.length+' questions';
+ document.getElementById('stressBar').style.width='0%';
+ stressQuestions.forEach((q,qi)=>{
+  const card=document.createElement('article');card.className='question-card';
+  const title=document.createElement('div');title.className='qnum';title.textContent='QUESTION '+(qi+1);
+  const prompt=document.createElement('p');prompt.className='question';prompt.textContent='Choose the word that has a different stress pattern in each line.';
+  const opts=document.createElement('div');opts.className='stress-options';
+  q.words.forEach((w,wi)=>{
+   const b=document.createElement('button');b.className='stress-option';b.type='button';
+   b.textContent=String.fromCharCode(65+wi)+'. '+w[0];b.onclick=()=>answerStress(qi,wi);opts.appendChild(b);
+  });
+  const detail=document.createElement('div');detail.className='stress-details';detail.id='stress-detail-'+qi;detail.hidden=true;
+  card.append(title,prompt,opts,detail);host.appendChild(card);
+ });
+}
+function answerStress(qi,selected){
+ const q=stressQuestions[qi],card=document.querySelectorAll('#stressQuestions .question-card')[qi];
+ if(card.dataset.answered==='yes')return;card.dataset.answered='yes';
+ card.querySelectorAll('.stress-option').forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add('correct');if(i===selected&&i!==q.answer)b.classList.add('wrong')});
+ const detail=document.getElementById('stress-detail-'+qi);detail.hidden=false;
+ const result=document.createElement('div');result.style.cssText='font-weight:800;margin-bottom:8px;color:'+(selected===q.answer?'#dfffad':'#ffe0cf');
+ result.textContent=selected===q.answer?'✓ Correct!':'✗ Correct answer: '+String.fromCharCode(65+q.answer)+'. '+q.words[q.answer][0];
+ detail.appendChild(result);
+ q.words.forEach((w,i)=>{
+  const row=document.createElement('div');row.className='stress-word';
+  const label=document.createElement('strong');label.textContent=String.fromCharCode(65+i)+'. '+w[0];
+  const ipa=document.createElement('span');ipa.className='ipa';ipa.textContent='/'+w[1]+'/';
+  const audio=document.createElement('button');audio.type='button';audio.textContent='🔊 Listen';audio.onclick=()=>speakWord(w[0]);
+  row.append(label,ipa,audio);detail.appendChild(row);
+ });
+ const done=[...document.querySelectorAll('#stressQuestions .question-card')].filter(c=>c.dataset.answered==='yes').length;
+ document.getElementById('stressBar').style.width=(done/stressQuestions.length*100)+'%';
+ document.getElementById('stressCounter').textContent=done+' / '+stressQuestions.length+' answered';
+}
+function shuffleStress(){
+ for(let i=stressQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[stressQuestions[i],stressQuestions[j]]=[stressQuestions[j],stressQuestions[i]];}
+ renderStress();
+}
+
+const readingSets=[
+ {title:'Workbook · Unit 4 · Bài 1',passageTitle:'The Khmer People',
+  passage:'There are about 1.3 million Khmer people living in the southern provinces of Soc Trang, Tra Vinh, and Can Tho. They earn a living by farming, (1) __________, and producing handicraft products. The Khmer live harmoniously with other ethnic (2) __________ in the Mekong Delta, while keeping their unique culture and lifestyle.\n\nThe Khmer are Buddhists. There is a (3) __________ in every village. The temples are not only places for the Khmer to practise (4) __________ religion. They are the village schools too. At the age of 12, Khmer boys come to live and (5) __________ in a temple for several years before they become adults. There, they learn about Buddhism, and to read and write the Khmer (6) __________. They also learn how to behave towards their grandparents, parents, teachers, old people, and others in their (7) __________. They learn basic knowledge of their traditional culture – folk tales, songs, and (8) __________.',
+  translation:'Có khoảng 1,3 triệu người Khmer sinh sống ở các tỉnh phía Nam gồm Sóc Trăng, Trà Vinh và Cần Thơ. Họ kiếm sống bằng nghề nông, đánh bắt cá và sản xuất các sản phẩm thủ công mỹ nghệ. Người Khmer sống hòa thuận với các dân tộc khác ở Đồng bằng sông Cửu Long, đồng thời vẫn gìn giữ nền văn hóa và lối sống độc đáo của mình.\n\nNgười Khmer theo đạo Phật. Trong mỗi ngôi làng đều có một ngôi chùa. Chùa không chỉ là nơi người Khmer thực hành tôn giáo của mình mà còn là trường học của làng. Khi lên 12 tuổi, các bé trai Khmer đến sống và học tập tại chùa trong vài năm trước khi trưởng thành. Ở đó, các em học về Phật giáo, học đọc và viết tiếng Khmer. Các em cũng học cách cư xử với ông bà, cha mẹ, thầy cô, người lớn tuổi và những người khác trong cộng đồng. Các em học những kiến thức cơ bản về văn hóa truyền thống như truyện dân gian, bài hát và điệu múa.',
+  questions:[
+   {q:'(1) They earn a living by farming, ________, and producing handicraft products.',opts:['go fishing','fishing','fish','fishes'],a:1,why:'The phrase uses three parallel -ing activities: farming, fishing and producing.'},
+   {q:'(2) The Khmer live harmoniously with other ethnic ________ in the Mekong Delta.',opts:['groups','persons','religions','nature'],a:0,why:'The natural collocation is “ethnic groups”.'},
+   {q:'(3) There is a ________ in every village.',opts:['school','cathedral','Rong','temple'],a:3,why:'The passage states that the Khmer are Buddhists and there is a temple in every village.'},
+   {q:'(4) The temples are places for the Khmer to practise ________ religion.',opts:['the','their','its','a'],a:1,why:'“Their” is the possessive adjective referring to the Khmer.'},
+   {q:'(5) Khmer boys come to live and ________ in a temple for several years.',opts:['play','help','study','visit'],a:2,why:'The temples are also village schools, so the boys live and study there.'},
+   {q:'(6) They learn to read and write the Khmer ________.',opts:['language','letters','reports','stories'],a:0,why:'The correct phrase is “the Khmer language”.'},
+   {q:'(7) They learn how to behave towards others in their ________.',opts:['area','family','community','home'],a:2,why:'The phrase “others in their community” matches the passage.'},
+   {q:'(8) They learn about folk tales, songs, and ________.',opts:['singing','eating','work','dances'],a:3,why:'The passage lists traditional cultural knowledge: folk tales, songs and dances.'}
+  ]
+ },
+];
+
+const mountainWorkbook2={
+ title:'Workbook · Unit 4 · Bài 2',
+ passageTitle:'Living in the Mountains',
+ passage:'Living in the mountains can be very hard. First, there is not enough land to grow crops or raise livestock. Building houses is also difficult because the land is not flat. The air in the mountains is another problem. The higher we get, the thinner the air becomes. This means there is less oxygen, which makes breathing harder.\n\nDespite these challenges, people around the world have lived and worked in mountainous areas for centuries. There are many health benefits of living in the mountains. Being on the mountaintops allows you to live far from pollution. The air you breathe is fresher. There are places where you cannot drive a car or a motorbike, so you have to walk. Travelling up and down hills and mountains on foot helps keep you active. Finally, mountain people are quite simple and friendly. They live a peaceful life.',
+ translation:'Cuộc sống ở vùng núi có thể rất khó khăn. Trước hết, không có đủ đất để trồng trọt hoặc chăn nuôi. Việc xây nhà cũng khó khăn vì đất đai không bằng phẳng. Không khí ở vùng núi cũng là một vấn đề khác. Càng lên cao, không khí càng loãng. Điều này có nghĩa là có ít ôxy hơn, khiến việc hô hấp trở nên khó khăn hơn.\n\nBất chấp những thử thách này, người dân trên khắp thế giới đã sinh sống và làm việc ở các vùng núi trong nhiều thế kỷ. Sống ở vùng núi có nhiều lợi ích cho sức khỏe. Ở trên các đỉnh núi giúp bạn sống xa ô nhiễm. Không khí bạn hít thở trong lành hơn. Có những nơi bạn không thể lái ô tô hoặc xe máy, vì vậy bạn phải đi bộ. Đi bộ lên xuống các ngọn đồi và núi giúp bạn duy trì sự năng động. Cuối cùng, người dân miền núi khá giản dị và thân thiện. Họ sống một cuộc sống yên bình.',
+ summary:'Life in the mountains can be (1) ________.\n\nThree difficulties:\n- not much (2) ________ for crops\n- land not flat for house building\n- less oxygen making (3) ________ hard\n\nThree benefits:\n- less (4) ________\n- fresher (5) ________\n- (6) ________ life',
+ questions:[
+  {q:'(1) Life in the mountains can be ________.',accepted:['hard'],a:'hard',why:'The first sentence says, “Living in the mountains can be very hard.”'},
+  {q:'(2) There is not much ________ for crops.',accepted:['land'],a:'land',why:'The passage says there is not enough land to grow crops.'},
+  {q:'(3) Less oxygen makes ________ hard.',accepted:['breathing'],a:'breathing',why:'The passage says less oxygen makes breathing harder.'},
+  {q:'(4) One benefit is living with less ________.',accepted:['pollution'],a:'pollution',why:'Living on the mountaintops allows people to live far from pollution.'},
+  {q:'(5) People can enjoy fresher ________.',accepted:['air'],a:'air',why:'The passage says, “The air you breathe is fresher.”'},
+  {q:'(6) Mountain people live a ________ life.',accepted:['peaceful'],a:'peaceful',why:'The final sentence says, “They live a peaceful life.”'}
+ ]
+};
+readingSets.push(mountainWorkbook2);
+
+const bacHaWorkbook3={
+ title:'Workbook · Unit 4 · Bài 3',
+ passageTitle:'Bac Ha Sunday Fair',
+ passage:'Bac Ha Sunday Fair in Lao Cai is the largest and most colourful highland market in Viet Nam. Every Sunday, the market is crowded with minority people from villages far and near. The Flower Hmong, Tay, Nung, Dao, and other ethnic groups come wearing their colourful traditional costumes. They come on foot or on horseback, bringing with them anything they can exchange. These goods may be vegetables and fruits they grow in their gardens or medicinal plants they gather from the forests and mountains. They also sell other items like the clothing they weave or silver jewellery they make. The market has a large place to sell poultry and animals like chickens, ducks, dogs, buffaloes, and horses.\n\nBac Ha Sunday Fair is also a place for people to meet and chat. After they finish their market activities, they gather around a big hot pan of thang co, a famous traditional Hmong food from horse meat. Young people come there with the hope of finding a lover.',
+ translation:'Chợ phiên Bắc Hà ở Lào Cai là khu chợ vùng cao lớn nhất và nhiều màu sắc nhất Việt Nam. Mỗi Chủ nhật, khu chợ đông đúc người dân tộc thiểu số từ các bản làng gần xa. Người H’Mông Hoa, người Tày, Nùng, Dao và các dân tộc khác đến chợ trong những bộ trang phục truyền thống sặc sỡ. Họ đi bộ hoặc cưỡi ngựa, mang theo bất cứ thứ gì có thể trao đổi. Những món hàng này có thể là rau củ và trái cây họ trồng trong vườn hoặc các loại cây thuốc họ thu hái từ rừng núi. Họ cũng bán những mặt hàng khác như quần áo họ tự dệt hoặc đồ trang sức bạc họ tự làm. Khu chợ có một khu vực rộng để bán gia cầm và các loài vật như gà, vịt, chó, trâu và ngựa.\n\nChợ phiên Bắc Hà cũng là nơi mọi người gặp gỡ và trò chuyện. Sau khi kết thúc các hoạt động mua bán, họ tụ tập quanh một chảo thắng cố nóng lớn, một món ăn truyền thống nổi tiếng của người H’Mông được làm từ thịt ngựa. Những người trẻ đến đó với hy vọng tìm được người yêu.',
+ partA:[
+  {q:'1. Bac Ha Sunday Fair is the largest ______ market.',accepted:['highland'],answer:'highland'},
+  {q:'2. Some people go to the market on ______.',accepted:['horseback','foot'],answer:'horseback / foot'},
+  {q:'3. An example of a minority group at the market is the ______.',accepted:['flower hmong','hmong','tay','nung','dao'],answer:'Flower Hmong'},
+  {q:'4. They sell medicinal ______ they gather from the mountains.',accepted:['plants'],answer:'plants'},
+  {q:'5. Thang co is a famous Hmong ______.',accepted:['food'],answer:'food'},
+  {q:'6. Young people go to the market to look for a ______.',accepted:['lover'],answer:'lover'}
+ ],
+ partB:[
+  {q:'1. How often does the market open?',accepted:['every sunday','it opens every sunday','the market opens every sunday'],answer:'Every Sunday.'},
+  {q:'2. What clothes do minority people wear to Bac Ha Sunday Fair?',accepted:['colourful traditional costumes','they wear colourful traditional costumes','traditional costumes'],answer:'They wear colourful traditional costumes.'},
+  {q:'3. Can you buy a dog from Bac Ha Sunday Fair?',accepted:['yes','yes you can','yes you can buy a dog'],answer:'Yes, you can.'},
+  {q:'4. When do the market goers sit down for thang co?',accepted:['after they finish their market activities','after finishing their market activities','when they finish their market activities'],answer:'After they finish their market activities.'}
+ ]
+};
+readingSets.push(bacHaWorkbook3);
+
+const kateFestivalUnit5={
+ title:'SGK · Unit 5 · Bài 1',
+ passageTitle:'The Kate Festival',
+ passage:'The Kate Festival is (1) __________ most important festival of the Cham in Viet Nam. It is held for three days at the beginning of October. The main ceremony takes (2) __________ in Po Ru me, Po Nugar, and Po Klong Garai* towers in Ninh Thuan Province. The festival helps people remember Cham heroes and (3) __________ their ancestors. It is also a time for people to relax, visit each other, and wish others (4) __________ luck. For festival goers, it is a great opportunity to (5) __________ the beauty in the Cham culture. The ceremony starts with people calling their ancestors and gods. Then, they (6) __________ for health and prosperity. The festival follows with (7) __________ traditional music and dance performances. The festival is full (8) __________ sounds and colours, and is a wonderful time for both the locals and visitors.',
+ translation:'Lễ hội Katê là lễ hội quan trọng nhất của người Chăm ở Việt Nam. Lễ hội được tổ chức trong ba ngày vào đầu tháng Mười. Nghi lễ chính diễn ra tại các tháp Po Rome, Po Nagar và Po Klong Garai ở tỉnh Ninh Thuận. Lễ hội giúp mọi người tưởng nhớ các anh hùng Chăm và thờ cúng tổ tiên. Đây cũng là dịp để mọi người thư giãn, thăm hỏi nhau và chúc nhau may mắn. Đối với những người tham dự lễ hội, đây là cơ hội tuyệt vời để trải nghiệm vẻ đẹp trong văn hóa Chăm. Buổi lễ bắt đầu bằng việc mọi người gọi mời tổ tiên và các vị thần. Sau đó, họ cầu nguyện cho sức khỏe và sự thịnh vượng. Tiếp theo là các tiết mục âm nhạc và múa truyền thống. Lễ hội tràn ngập âm thanh và màu sắc, là khoảng thời gian tuyệt vời đối với cả người dân địa phương và du khách.',
+ questions:[
+  {q:'(1) The Kate Festival is ______ most important festival of the Cham in Viet Nam.',opts:['Ø','a','the'],a:2,why:'Use “the” in the superlative phrase “the most important”.'},
+  {q:'(2) The main ceremony takes ______ in the towers.',opts:['place','time','effort'],a:0,why:'The fixed expression is “take place”, meaning “happen”.'},
+  {q:'(3) People remember Cham heroes and ______ their ancestors.',opts:['worship','offer','miss'],a:0,why:'“Worship their ancestors” means show religious respect to their ancestors.'},
+  {q:'(4) People wish others ______ luck.',opts:['nice','good','happy'],a:1,why:'The natural expression is “wish somebody good luck”.'},
+  {q:'(5) It is a great opportunity to ______ the beauty in Cham culture.',opts:['look','experience','show'],a:1,why:'“Experience the beauty” means personally enjoy or discover it.'},
+  {q:'(6) Then, they ______ for health and prosperity.',opts:['search','work','pray'],a:2,why:'The correct collocation is “pray for health and prosperity”.'},
+  {q:'(7) The festival follows with ______ traditional music and dance performances.',opts:['the','Ø','a'],a:1,why:'No article is needed before the general plural noun phrase “traditional music and dance performances”.'},
+  {q:'(8) The festival is full ______ sounds and colours.',opts:['of','with','for'],a:0,why:'The fixed expression is “full of”.'}
+ ]
+};
+readingSets.push(kateFestivalUnit5);
+
+const longevityUnit5={
+ title:'SGK · Unit 5 · Bài 2',
+ passageTitle:'A Longevity Celebration',
+ passage:'On the fifth day of Tet, Binh An Village holds a longevity celebration for elderly people over 70. This tradition has continued for centuries in the village.\n\nIn the morning, everyone dresses nicely and walks to the village temple. According to tradition, the elderly wear traditional ao dai. They sit at the most honourable place. The village leaders congratulate them. They offer each elder a “longevity flag” and a bunch of flowers. Then, each family takes photographs with their elders. At noon, families hold a home party for their elders. It is customary for the family members to cook for their elders. The traditional dishes served are five-colour sticky rice, steamed chicken, spring rolls, and deep-fried fish.\n\nThe longevity celebration is important to all villagers. It is an opportunity for them to show their respect to the elders. It is also a great time for family gatherings.',
+ translation:'Vào ngày mùng 5 Tết, làng Bình An tổ chức lễ mừng thọ cho những người cao tuổi trên 70 tuổi. Truyền thống này đã được duy trì trong làng suốt nhiều thế kỷ.\n\nVào buổi sáng, mọi người ăn mặc đẹp và đi bộ đến ngôi chùa của làng. Theo phong tục, người cao tuổi mặc áo dài truyền thống. Họ ngồi ở vị trí trang trọng nhất. Các vị lãnh đạo trong làng gửi lời chúc mừng đến họ. Họ tặng mỗi người cao tuổi một lá cờ mừng thọ và một bó hoa. Sau đó, mỗi gia đình chụp ảnh cùng với người cao tuổi trong gia đình. Vào buổi trưa, các gia đình tổ chức tiệc tại nhà để mừng thọ ông bà, cha mẹ. Theo phong tục, các thành viên trong gia đình sẽ nấu ăn cho người cao tuổi. Những món ăn truyền thống được phục vụ gồm xôi ngũ sắc, gà hấp, nem cuốn và cá chiên giòn.\n\nLễ mừng thọ rất quan trọng đối với tất cả người dân trong làng. Đây là dịp để họ thể hiện sự kính trọng đối với người cao tuổi. Đây cũng là khoảng thời gian tuyệt vời để các thành viên trong gia đình sum họp.',
+ questions:[
+  {q:'What is the passage mainly about?',opts:['A celebration for the elderly.','A spring festival.','A cooking contest.'],a:0,why:'The passage describes the village longevity celebration held for elderly people over 70.'},
+  {q:'How do people go to the village temple?',opts:['By car.','By motorbike.','On foot.'],a:2,why:'The passage says everyone “walks to the village temple”.'},
+  {q:'According to the passage, what do the elders NOT do during the official ceremony?',opts:['Sit at an honourable place.','Take photographs of the event.','Receive congratulations from other people.'],a:1,why:'The elders sit at an honourable place and receive congratulations. Their families take photographs with them.'},
+  {q:'Who cooks at the home party?',opts:['The elderly.','The nearby restaurant.','The family members.'],a:2,why:'The passage says it is customary for family members to cook for their elders.'},
+  {q:'The celebration is important to Binh An villagers because ______.',opts:['it shows that they respect the elders','it is an opportunity to admire their culture','it is a great opportunity for them to gather'],a:0,why:'The passage directly states that the celebration is an opportunity to show respect to the elders.'}
+ ]
+};
+readingSets.push(longevityUnit5);
+
+const britainTraditionsUnit5={
+ title:'SGK · Unit 5 · Bài 3',
+ passageTitle:'Popular Traditions in Britain',
+ passage:'When one thinks of the British, one often imagines people drinking tea and eating fish and chips. But there are many other traditions that British people have maintained for centuries.\n\nPancake Day\nPancake Day is also called Shrove Tuesday, and it is a day people make pancakes. They hold a pancake race. Runners wear a traditional apron and scarf and carry a pan with a pancake in it. They have to flip the pancake as they run. The first person to reach the finish line with their pancake is the winner.\n\nChristmas\nChristmas is on 25th December but people prepare for it long before the event. Christmas trees are everywhere. People decorate the trees and place gifts under them. They cook traditional foods, wear their best clothes, and have family reunions.\n\nNew Year Countdown\nOn New Year’s Eve, crowds gather at Trafalgar Square or Piccadilly Circus to wait for the start of the new year. At midnight, there is a huge fireworks celebration over the London Eye, followed by Big Ben ringing in the New Year and people singing Auld Lang Syne.',
+ translation:'Khi nghĩ đến người Anh, người ta thường hình dung họ uống trà và ăn cá với khoai tây chiên. Nhưng còn có nhiều truyền thống khác mà người Anh đã gìn giữ qua nhiều thế kỷ.\n\nNgày hội bánh kếp\nNgày hội bánh kếp còn được gọi là Shrove Tuesday, là ngày mọi người làm bánh kếp. Họ tổ chức cuộc đua bánh kếp. Những người tham gia đeo tạp dề và khăn quàng cổ truyền thống, đồng thời cầm một chiếc chảo có bánh kếp bên trong. Họ phải lật bánh khi đang chạy. Người đầu tiên về đích với chiếc bánh kếp của mình sẽ chiến thắng.\n\nGiáng sinh\nGiáng sinh diễn ra vào ngày 25 tháng 12, nhưng mọi người chuẩn bị cho dịp này từ rất lâu trước đó. Cây thông Noel xuất hiện ở khắp nơi. Mọi người trang trí cây và đặt quà bên dưới. Họ nấu các món ăn truyền thống, mặc những bộ quần áo đẹp nhất và tổ chức các buổi sum họp gia đình.\n\nĐếm ngược năm mới\nVào đêm giao thừa, đám đông tập trung tại Quảng trường Trafalgar hoặc Rạp xiếc Piccadilly để chờ năm mới bắt đầu. Đúng nửa đêm, một màn trình diễn pháo hoa lớn diễn ra phía trên London Eye, tiếp theo là tiếng chuông Big Ben báo hiệu năm mới và mọi người hát bài Auld Lang Syne.',
+ questions:[
+  {q:'The British are famous for the tradition of coffee drinking.',opts:['True','False'],a:1,tf:true,why:'The passage mentions drinking tea, not coffee.'},
+  {q:'Pancake Day always falls on a Wednesday.',opts:['True','False'],a:1,tf:true,why:'The passage says Pancake Day is also called Shrove Tuesday, not Wednesday.'},
+  {q:'Christmas is a time for family gatherings.',opts:['True','False'],a:0,tf:true,why:'The passage says people have family reunions at Christmas.'},
+  {q:'Many British people go outdoors to count down for the new year.',opts:['True','False'],a:0,tf:true,why:'Crowds gather at Trafalgar Square or Piccadilly Circus to wait for the new year.'},
+  {q:'At the turning of the new year, there is a fireworks display on Big Ben.',opts:['True','False'],a:1,tf:true,why:'The fireworks are over the London Eye. Big Ben rings in the New Year.'}
+ ]
+};
+readingSets.push(britainTraditionsUnit5);
+
+
+
+
+
+let activeReading=0;
+function startReading(){document.getElementById('home').style.display='none';document.getElementById('writing').style.display='none';document.getElementById('reading').style.display='block';showReadingMenu();
+}
+function showReadingMenu(){
+ document.getElementById('readingMenu').hidden=false;
+ document.getElementById('readingDetail').hidden=true;
+ document.getElementById('readingHeading').textContent='Reading Practice';
+ document.getElementById('readingCounter').textContent=readingSets.length+' reading lessons';
+ const cards=document.getElementById('readingCards');cards.innerHTML='';
+ readingSets.forEach((set,i)=>{
+  const card=document.createElement('button');card.type='button';card.className='reading-card';
+  const source=document.createElement('span');source.className='reading-card-source';
+  source.textContent=set.title.includes('SGK')?'STUDENT’S BOOK':'WORKBOOK';
+  const title=document.createElement('span');title.className='reading-card-title';
+  title.textContent=set.title.replace('SGK · ','').replace('Workbook · ','');
+  const action=document.createElement('span');action.className='reading-card-arrow';action.textContent='Open lesson →';
+  card.append(source,title,action);card.onclick=()=>openReadingSet(i);cards.appendChild(card);
+ });
+}
+function backToReadingMenu(){showReadingMenu();}
+function openReadingSet(i){
+ activeReading=i;
+ document.getElementById('readingMenu').hidden=true;
+ document.getElementById('readingDetail').hidden=false;
+ document.getElementById('readingHeading').textContent=readingSets[i].title;
+ renderReadingSet();
+}
+function renderReadingSet(){
+ const set=readingSets[activeReading],host=document.getElementById('readingContent');host.innerHTML='';
+ const passage=document.createElement('div');passage.className='reading-passage';
+ const h=document.createElement('h2');h.textContent=set.passageTitle;
+ const p=document.createElement('div');p.className='reading-passage-text';
+ const isKhmerWorkbook1=set.title.includes('Workbook')&&set.title.includes('Bài 1')&&set.passage.includes('(8)');
+ const isMountainWorkbook2=set.title.includes('Workbook')&&set.title.includes('Bài 2')&&set.passage.includes('Living in the mountains');
+ const isBacHaWorkbook3=set.title.includes('Workbook')&&set.title.includes('Bài 3')&&set.passageTitle==='Bac Ha Sunday Fair';
+ const isKateFestivalUnit5=set.title.includes('Unit 5')&&set.passageTitle==='The Kate Festival';
+ if(isKhmerWorkbook1||isKateFestivalUnit5){
+  const lines=set.passage.split('\n');
+  lines.forEach((line,li)=>{
+   const para=document.createElement('p');para.style.margin='0 0 10px';para.style.lineHeight='1.65';
+   const re=/\((\d)\)\s*_{3,}/g;let last=0,m;
+   while((m=re.exec(line))){
+    para.appendChild(document.createTextNode(line.slice(last,m.index)));
+    const blankNo=Number(m[1])-1,q=set.questions.find(x=>{const mm=x.q.match(/^\((\d)\)/);return mm&&Number(mm[1])-1===blankNo;});
+    if(q){
+     const wrap=document.createElement('span');wrap.className='inline-blank';
+     const trigger=document.createElement('button');trigger.type='button';trigger.className='inline-blank-trigger';trigger.textContent='________';trigger.setAttribute('aria-label','Choose answer for blank '+m[1]);
+     const menu=document.createElement('span');menu.className='inline-blank-menu';menu.hidden=true;
+     q.opts.forEach((option,oi)=>{
+      const choice=document.createElement('button');choice.type='button';choice.className='inline-blank-choice';choice.textContent=String.fromCharCode(65+oi)+'. '+option;
+      choice.onclick=()=>{
+       if(trigger.dataset.done==='yes')return;
+       trigger.dataset.done='yes';menu.hidden=true;menu.querySelectorAll('button').forEach(b=>b.disabled=true);
+       const correct=oi===q.a;trigger.textContent=option;trigger.classList.add(correct?'correct':'wrong');
+       const feedback=document.createElement('span');feedback.className='inline-blank-feedback';
+       feedback.textContent=(correct?'✓ Correct':'✗ '+q.opts[q.a])+'.';
+       feedback.title=q.why;wrap.appendChild(feedback);
+      };
+      menu.appendChild(choice);
+     });
+     trigger.onclick=()=>{if(trigger.dataset.done!=='yes')menu.hidden=!menu.hidden;};
+     wrap.append(trigger,menu);para.appendChild(wrap);
+    }else{para.appendChild(document.createTextNode(m[0]));}
+    last=re.lastIndex;
+   }
+   para.appendChild(document.createTextNode(line.slice(last)));
+   p.appendChild(para);
+  });
+ }else{p.style.whiteSpace='pre-line';p.textContent=set.passage;}
+ passage.append(h,p);host.appendChild(passage);
+ if(isMountainWorkbook2){
+  const summary=document.createElement('div');summary.className='reading-passage mountain-summary';
+  const summaryTitle=document.createElement('h2');summaryTitle.textContent='Complete the summary';summary.appendChild(summaryTitle);
+  const summaryText=document.createElement('div');summaryText.className='mountain-summary-text';
+  const summaryLines=set.summary.split('\n');
+  summaryLines.forEach(line=>{
+   const row=document.createElement('div');row.className='mountain-summary-line';
+   const re=/\((\d)\)\s*_{3,}/g;let last=0,m;
+   while((m=re.exec(line))){
+    row.appendChild(document.createTextNode(line.slice(last,m.index)));
+    const q=set.questions.find(x=>{const mm=x.q.match(/^\((\d)\)/);return mm&&mm[1]===m[1];});
+    if(q){
+     const box=document.createElement('span');box.className='mountain-answer-wrap';
+     const input=document.createElement('input');input.className='mountain-answer-input';input.type='text';input.autocomplete='off';input.spellcheck=false;input.placeholder='( '+m[1]+' )';input.setAttribute('aria-label','Answer for blank '+m[1]);
+     const check=document.createElement('button');check.type='button';check.className='mountain-answer-check';check.textContent='✓';
+     const feedback=document.createElement('span');feedback.className='mountain-answer-feedback';
+     const submit=()=>{
+      if(input.dataset.done==='yes')return;
+      const answer=input.value.trim().toLowerCase().replace(/[.!?]/g,'');
+      const ok=(q.accepted||[]).some(a=>a.toLowerCase()===answer);
+      input.dataset.done='yes';input.disabled=true;check.disabled=true;
+      input.classList.add(ok?'correct':'wrong');
+      feedback.textContent=ok?'✓ Correct':'✗ '+q.a;
+      feedback.title=q.why;
+     };
+     check.onclick=submit;input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});
+     box.append(input,check,feedback);row.appendChild(box);
+    }else row.appendChild(document.createTextNode(m[0]));
+    last=re.lastIndex;
+   }
+   row.appendChild(document.createTextNode(line.slice(last)));summaryText.appendChild(row);
+  });
+  summary.appendChild(summaryText);host.appendChild(summary);
+ }
+ const translationWrap=document.createElement('div');translationWrap.className='reading-translation-wrap';
+ const translationButton=document.createElement('button');translationButton.type='button';translationButton.className='reading-translation-toggle';translationButton.textContent='Hiển thị bản dịch';
+ const translationPanel=document.createElement('div');translationPanel.className='reading-translation';translationPanel.hidden=true;
+ translationPanel.textContent=set.translation||'Bản dịch đang được cập nhật.';
+ translationButton.onclick=()=>{const show=translationPanel.hidden;translationPanel.hidden=!show;translationButton.textContent=show?'Ẩn bản dịch':'Hiển thị bản dịch';};
+ translationWrap.append(translationButton,translationPanel);host.appendChild(translationWrap);
+ if(isKhmerWorkbook1){
+  document.getElementById('readingCounter').textContent='8 blanks';
+  return;
+ }
+ if(isKateFestivalUnit5){
+  document.getElementById('readingCounter').textContent='8 questions';
+  return;
+ }
+ if(isMountainWorkbook2){
+  document.getElementById('readingCounter').textContent='6 blanks';
+  return;
+ }
+ if(isBacHaWorkbook3){
+  const makeTaskGroup=(heading,items,kind)=>{
+   const group=document.createElement('section');group.className='reading-task-group';
+   const title=document.createElement('h2');title.className='reading-task-group-title';title.textContent=heading;group.appendChild(title);
+   items.forEach((item,index)=>{
+    const card=document.createElement('div');card.className='reading-task';card.dataset.answered='no';
+    const prompt=document.createElement('div');prompt.className='task-prompt';prompt.textContent=item.q;card.appendChild(prompt);
+    const row=document.createElement('div');row.className='bac-ha-answer-row';
+    const input=document.createElement('input');input.type='text';input.className='reading-input bac-ha-answer-input';input.placeholder=kind==='a'?'Type one word from the passage':'Write a short answer';input.autocomplete='off';
+    const check=document.createElement('button');check.type='button';check.className='reading-check';check.textContent='Check';
+    const feedback=document.createElement('div');feedback.className='reading-feedback';
+    const submit=()=>{
+     if(card.dataset.answered==='yes')return;
+     const value=input.value.trim().toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ');
+     const ok=item.accepted.some(answer=>answer.toLowerCase().replace(/[.!?]/g,'').replace(/\s+/g,' ')===value);
+     card.dataset.answered='yes';input.disabled=true;check.disabled=true;
+     input.classList.add(ok?'correct':'wrong');
+     feedback.textContent=ok?'✓ Correct!':'✗ Correct answer: '+item.answer;
+     feedback.style.color=ok?'#e4ffb7':'#ffe0cf';
+    };
+    check.onclick=submit;
+    input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();submit();}});
+    row.append(input,check);card.append(row,feedback);group.appendChild(card);
+   });
+   host.appendChild(group);
+  };
+  makeTaskGroup('a. Fill in each blank with a word from the passage.',set.partA,'a');
+  makeTaskGroup('b. Write short answers to the following questions.',set.partB,'b');
+  document.getElementById('readingCounter').textContent='10 questions';
+  return;
+ }
+ set.questions.forEach((q,qi)=>{
+  const card=document.createElement('div');card.className='reading-task';card.dataset.answered='no';
+  const prompt=document.createElement('div');prompt.className='task-prompt';prompt.textContent=(qi+1)+'. '+q.q;card.appendChild(prompt);
+  const feedback=document.createElement('div');feedback.className='reading-feedback';feedback.id='reading-feedback-'+qi;
+  if(q.opts){
+   const opts=document.createElement('div');opts.className='reading-options';
+   q.opts.forEach((o,oi)=>{const b=document.createElement('button');b.className='reading-option'+(q.tf?' tf-option':'');b.textContent=q.tf?(oi===0?'T · True':'F · False'):String.fromCharCode(65+oi)+'. '+o;b.onclick=()=>checkReading(qi,oi,b);opts.appendChild(b)});
+   card.appendChild(opts);
+  }else{
+   if(q.answers){
+    const blanks=document.createElement('div');blanks.className='reading-multi-inputs';
+    q.answers.forEach((_,ai)=>{const input=document.createElement('input');input.className='reading-input';input.placeholder='Blank '+(ai+1);input.id='reading-input-'+qi+'-'+ai;blanks.appendChild(input);});
+    card.appendChild(blanks);
+   }else{
+    const input=document.createElement('input');input.className='reading-input';input.placeholder='Type your answer';input.id='reading-input-'+qi;card.appendChild(input);
+   }
+   const b=document.createElement('button');b.className='reading-check';b.textContent='Check';b.onclick=()=>checkReading(qi,null,b);
+   card.append(b);
+  }
+  card.appendChild(feedback);host.appendChild(card);
+ });
+ document.getElementById('readingCounter').textContent=set.questions.length+' questions';
+}
+function checkReading(qi,oi,button){
+ const q=readingSets[activeReading].questions[qi],card=button.closest('.reading-task');
+ if(card.dataset.answered==='yes')return;
+ let ok=false;
+ if(q.opts){
+  ok=oi===q.a;
+  card.querySelectorAll('.reading-option').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');if(i===oi&&!ok)b.classList.add('wrong')});
+ }else{
+  if(q.answers){
+   const vals=q.answers.map((_,ai)=>document.getElementById('reading-input-'+qi+'-'+ai).value.trim().toLowerCase());
+   ok=vals.every((v,ai)=>v===q.answers[ai].toLowerCase());
+   q.answers.forEach((_,ai)=>{document.getElementById('reading-input-'+qi+'-'+ai).disabled=true;});
+  }else{
+   const val=document.getElementById('reading-input-'+qi).value.trim().toLowerCase().replace(/[.!?]/g,'');
+   const accepted=(q.accepted||[q.a]).map(x=>String(x).toLowerCase().replace(/[.!?]/g,''));
+   ok=accepted.includes(val);
+   document.getElementById('reading-input-'+qi).disabled=true;
+  }
+  button.disabled=true;
+ }
+ card.dataset.answered='yes';
+ const f=document.getElementById('reading-feedback-'+qi);
+ const answerLabel=q.answers?q.answers.join(' / '):(q.accepted?q.accepted.join(' / '):q.a);
+ f.textContent=(ok?'✓ Correct! ':'✗ Correct answer: '+answerLabel+'. ')+q.why;
+ f.style.color=ok?'#e4ffb7':'#ffe0cf';
+}
+function shuffleReadingSet(){
+ const set=readingSets[activeReading];
+ for(let i=set.questions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[set.questions[i],set.questions[j]]=[set.questions[j],set.questions[i]];}
+ renderReadingSet();
+}
+
+
+function shuffleWritingQuestions(categoryIndex){
+ const questions=writingExercises[categoryIndex].questions;
+ for(let i=questions.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [questions[i],questions[j]]=[questions[j],questions[i]];
+ }
+}
+function startWriting(){
+ document.getElementById('home').style.display='none';
+ document.getElementById('reading').style.display='none';
+ document.getElementById('writing').style.display='block';
+ // Each new Writing session starts with a fresh random order in both parts.
+ writingExercises.forEach((_,index)=>shuffleWritingQuestions(index));
+ activeWritingCategory=0;
+ activeWritingQuestion=0;
+ renderWritingQuestion();
+}
+
+const writingExercises=[
+ {
+  title:'I. MAKE SENTENCES FROM THE WORDS GIVEN',
+  questions:[
+   ['you / attend / the Khmer’s Moon Worship Festival / last year?','Did you attend the Khmer’s Moon Worship Festival last year?'],
+   ['How many / ethnic minority groups / Viet Nam?','How many ethnic minority groups are there in Viet Nam?'],
+   ['Where / the Hmong / live?','Where do the Hmong live?'],
+   ['What / you / do / the Ede’s Harvest Festival / last October?','What did you do at the Ede’s Harvest Festival last October?'],
+   ['How old / the minority children / when / they / start helping / the family?','How old are the minority children when they start helping the family?'],
+   ['Many Vietnamese families / often / teach / children / respect / elders.','Many Vietnamese families often teach their children to respect the elders.'],
+   ['There / many ways / show / respects.','There are many ways to show respect.'],
+   ['You / can / give up / seat / or offer / carry / something heavy / elders.','You can give up your seat or offer to carry something heavy for the elders.'],
+   ['You / listen / not talk back / when / elders / speak.','You should listen and not talk back when the elders speak.'],
+   ['At mealtimes / children should not / start / eat / before / elders / do.','At mealtimes, children should not start eating before the elders do.'],
+   ['Teens / may feel / stressed / when / classmates / do better / than them / school.','Teens may feel stressed when their classmates do better than them at school.'],
+   ['Some teens / participate / school clubs / make / new / friends.','Some teens participate in school clubs to make new friends.'],
+   ['Some teens / feel / pressure / because / they / want / fit / a group.','Some teens feel pressure because they want to fit into a group.'],
+   ['Lan / fond / message / friends / because / it / more convenient / call.','Lan is fond of messaging her friends because it is more convenient than calling.'],
+   ['Teenagers’ / stress / may / come / schoolwork / family / friend.','Teenagers’ stress may come from schoolwork, family, and/or friends.'],
+   ['Most families / Viet Nam / prepare offerings / the Kitchen Gods.','Most families in Viet Nam prepare offerings for the Kitchen Gods.'],
+   ['It is / custom / in my family / have breakfast / home / Sundays.','It is a custom in my family to have breakfast at home on Sundays.'],
+   ['A balanced diet / exercise / be / important / a healthy lifestyle.','A balanced diet and exercise are important for a healthy lifestyle.'],
+   ['The Khmer / mostly earn / their living / weaving / fishing.','The Khmer mostly earn their living by weaving and fishing.'],
+   ['My mother / buy / ornamental kumquat tree / Tet / last year.','My mother bought an ornamental kumquat tree for Tet last year.'],
+   ['Feed / pigs / and / milk / cows / be / her / daily / activity.','Feeding pigs and milking cows are her daily activities.'],
+   ['Today / farmer / village / usually / use / combine harvester / harvest / crops.','Today, farmers in my village usually use combine harvesters to harvest their crops.'],
+   ['Lan / enjoy / do / DIY / her sister / Sunday mornings.','Lan enjoys doing DIY with her sister on Sunday mornings.'],
+   ['During / harvest time / farmers / have / get up / early / load / rice / trucks.','During harvest time, farmers have to get up early to load rice onto trucks.'],
+   ['What / your brother / like / do / his free time?','What does your brother like doing in his free time?']
+  ]
+ },
+ {
+  title:'III. REWRITE THE SENTENCES AS DIRECTED',
+  questions:[
+   ['My friend likes showing off her new things. She often posts pictures on social media. (so)','My friend likes showing off her new things, so she often posts pictures on social media.'],
+   ['Students can work in groups. Students can work in pairs. (or)','Students can work in groups or in pairs.'],
+   ['Trang wants to have more friends. She doesn’t connect well with others. (but)','Trang wants to have more friends, but she doesn’t connect well with others.'],
+   ['She is very sensitive. Don’t comment on her new hairstyle. (therefore)','She is very sensitive. Therefore, don’t comment on her new hairstyle.'],
+   ['Phong has to study harder. He may fail the exam. (otherwise)','Phong has to study harder; otherwise, he may fail the exam.'],
+   ['Elena is the head of the music club. She knows the members very well. (so)','Elena is the head of the music club, so she knows the members very well.'],
+   ['Lan wanted to go to the party. She couldn’t choose a suitable dress. (but)','Lan wanted to go to the party, but she couldn’t choose a suitable dress.'],
+   ['Tom felt stressed. He tried to finish his homework. (however)','Tom felt stressed. However, he tried to finish his homework.'],
+   ['He isn’t a member of the chess club. He won’t join the chess competition. (therefore)','He isn’t a member of the chess club; therefore, he won’t join the chess competition.'],
+   ['My brother is crazy about collecting stamps. (interested)','My brother is interested in collecting stamps.'],
+   ['Doing DIY projects gives me a lot of pleasure. (enjoy)','I enjoy doing DIY projects.'],
+   ['It is impolite of you to interrupt older people while they are talking. (shouldn’t)','You shouldn’t interrupt older people while they are talking.'],
+   ['My brother doesn’t like doing puzzles alone. (detests)','My brother detests doing puzzles alone.'],
+   ['I like reading comic books more than watching cartoons. (prefer)','I prefer reading comic books to watching cartoons.'],
+   ['She loves going out for a walk with her dog every evening. (adore)','She adores going out for a walk with her dog every evening.'],
+   ['Because he stayed up late last night, he feels sleepy now. (so)','He stayed up late last night, so he feels sleepy now.'],
+   ['Although the exam was difficult, most students passed it. (however)','The exam was difficult. However, most students passed it.'],
+   ['Stop spending too much time on social media, or you will fail the exam. (otherwise)','Stop spending too much time on social media; otherwise, you will fail the exam.'],
+   ['You shouldn’t wear hats when entering a temple or pagoda. (avoid)','You should avoid wearing hats when entering a temple or pagoda.'],
+   ['You shouldn’t sweep the floor on the first day of Tet according to Vietnamese custom. (avoid)','According to Vietnamese custom, you should avoid sweeping the floor on the first day of Tet.'],
+   ['My cousin enjoys making beaded bracelets in her spare time. (fond)','My cousin is fond of making beaded bracelets in her spare time.'],
+   ['Nam likes playing badminton more than watching TV. (prefers)','Nam prefers playing badminton to watching TV.'],
+   ['She can’t stand listening to loud music while studying. (detests)','She detests listening to loud music while studying.'],
+   ['Although he spent hours studying, he didn’t get a high mark. (however)','He spent hours studying. However, he didn’t get a high mark.'],
+   ['You must turn off your phone during the exam, or you will be punished. (otherwise)','You must turn off your phone during the exam; otherwise, you will be punished.'],
+   ['Visitors shouldn’t touch the artifacts in the museum. (avoid)','Visitors should avoid touching the artifacts in the museum.'],
+   ['He was tired, so he went to bed early last night. (because)','He went to bed early last night because he was tired.']
+  ]
+ }
+];
+let activeWritingCategory=0,activeWritingQuestion=0;
+function renderWritingQuestion(){
+ const section=writingExercises[activeWritingCategory],item=section.questions[activeWritingQuestion];
+ document.getElementById('writingSectionLabel').textContent=section.title;
+ document.getElementById('writingQuestionNumber').textContent='Question '+(activeWritingQuestion+1)+' / '+section.questions.length;
+ document.getElementById('writingProgress').textContent=(activeWritingCategory===0?'Sentence building':'Sentence rewriting')+' · '+(activeWritingQuestion+1)+'/'+section.questions.length;
+ document.getElementById('writingPrompt').textContent=item[0];
+ const answer=document.getElementById('writingAnswer');answer.textContent=item[1];answer.hidden=true;
+ document.getElementById('writingReveal').textContent='Show answer';
+ document.getElementById('writingPrev').disabled=activeWritingQuestion===0;
+ document.getElementById('writingNext').disabled=activeWritingQuestion===section.questions.length-1;
+ document.querySelectorAll('.writing-category').forEach((b,i)=>{b.classList.toggle('active',i===activeWritingCategory);b.classList.toggle('primary',i===activeWritingCategory);b.classList.toggle('secondary',i!==activeWritingCategory);});
+}
+function selectWritingCategory(index){activeWritingCategory=index;activeWritingQuestion=0;shuffleWritingQuestions(index);renderWritingQuestion();}
+function toggleWritingAnswer(){
+ const answer=document.getElementById('writingAnswer'),button=document.getElementById('writingReveal');
+ answer.hidden=!answer.hidden;button.textContent=answer.hidden?'Show answer':'Hide answer';
+}
+function moveWritingQuestion(delta){
+ const max=writingExercises[activeWritingCategory].questions.length-1;
+ activeWritingQuestion=Math.max(0,Math.min(max,activeWritingQuestion+delta));renderWritingQuestion();
+}
+renderWritingQuestion();
+</script></body></html>
